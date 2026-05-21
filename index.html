@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Disease-Gene Product Intelligence Portal</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">GeneCopoeia concept prototype</p>
+          <h1>Disease-Gene Product Intelligence</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="export-products" type="button" title="Export product table">CSV</button>
+          <button class="primary-button" id="open-request-panel" type="button">Add gene of interest</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="search-workbench" aria-label="Unified search workbench">
+          <div class="search-row">
+            <label class="search-box">
+              <span>Search disease, gene, alias, pathway, product, catalog number, or variant</span>
+              <input
+                id="global-search"
+                type="search"
+                autocomplete="off"
+                placeholder="Try: EGFR lung cancer, Parkinson LRRK2, CTLA4, ORF clone, qPCR panel"
+              />
+            </label>
+            <button class="primary-button search-button" id="run-search" type="button">Search</button>
+          </div>
+          <div class="quick-actions" aria-label="Quick search actions">
+            <button class="secondary-button small-button" id="show-custom-genes" type="button">Newly added genes</button>
+            <button class="secondary-button small-button" id="clear-custom-filter" type="button">Clear custom filter</button>
+          </div>
+
+          <div class="filter-grid">
+            <label>
+              Result type
+              <select id="type-filter">
+                <option value="all">All</option>
+                <option value="gene">Genes</option>
+                <option value="customGene">Newly added genes</option>
+                <option value="disease">Diseases</option>
+                <option value="product">Products</option>
+                <option value="catalogPage">Catalog pages</option>
+                <option value="opportunity">Development opportunities</option>
+              </select>
+            </label>
+            <label>
+              Disease area
+              <select id="area-filter">
+                <option value="all">All areas</option>
+              </select>
+            </label>
+            <label>
+              Product type
+              <select id="product-type-filter">
+                <option value="all">All product types</option>
+              </select>
+            </label>
+            <label>
+              Species
+              <select id="species-filter">
+                <option value="all">All species</option>
+              </select>
+            </label>
+            <label>
+              Evidence strength
+              <select id="evidence-filter">
+                <option value="0">Any evidence</option>
+                <option value="70">70+</option>
+                <option value="80">80+</option>
+                <option value="90">90+</option>
+              </select>
+            </label>
+            <label>
+              Availability
+              <select id="availability-filter">
+                <option value="all">All availability</option>
+                <option value="In stock">In stock</option>
+                <option value="Made to order">Made to order</option>
+                <option value="Development gap">Development gap</option>
+                <option value="GeneCopoeia catalog">GeneCopoeia catalog</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="metric-grid" aria-label="Decision metrics">
+          <article class="metric">
+            <span class="metric-label">Product/catalog records</span>
+            <strong id="metric-products">0</strong>
+            <small>Seed products plus GeneCopoeia pages</small>
+          </article>
+          <article class="metric">
+            <span class="metric-label">Disease-gene links</span>
+            <strong id="metric-evidence">0</strong>
+            <small>Scored evidence relationships</small>
+          </article>
+          <article class="metric">
+            <span class="metric-label">Product gaps</span>
+            <strong id="metric-gaps">0</strong>
+            <small>High-value missing products</small>
+          </article>
+          <article class="metric">
+            <span class="metric-label">Genes of interest</span>
+            <strong id="metric-requests">0</strong>
+            <small>Customer or staff requests</small>
+          </article>
+        </section>
+
+        <section class="workspace-grid">
+          <div class="panel results-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Results</h2>
+                <p id="result-summary">Ranked matches across genes, diseases, products, and opportunities.</p>
+              </div>
+              <div class="segmented" role="tablist" aria-label="Result views">
+                <button class="segment active" data-view="cards" type="button">Cards</button>
+                <button class="segment" data-view="table" type="button">Table</button>
+              </div>
+            </div>
+            <div class="result-page-controls" aria-label="Results paging controls">
+              <label>
+                Results per page
+                <select id="result-page-size">
+                  <option value="6">6</option>
+                  <option value="10" selected>10</option>
+                  <option value="20">20</option>
+                  <option value="all">All</option>
+                </select>
+              </label>
+              <div class="pagination-controls">
+                <button class="secondary-button small-button" id="result-prev-page" type="button">Previous</button>
+                <span id="result-page-info" class="muted">Page 1</span>
+                <button class="secondary-button small-button" id="result-next-page" type="button">Next</button>
+              </div>
+            </div>
+            <div id="results" class="results-list"></div>
+            <div id="results-table-wrap" class="table-wrap hidden"></div>
+          </div>
+
+          <aside class="panel detail-panel" aria-label="Selected item details">
+            <div class="panel-header">
+              <div>
+                <h2 id="detail-title">Decision summary</h2>
+                <p id="detail-subtitle">Select a result to inspect disease evidence, product coverage, and next actions.</p>
+              </div>
+            </div>
+            <div id="detail-content" class="detail-content"></div>
+          </aside>
+        </section>
+
+        <section class="panel dashboard-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Product-Development Dashboard</h2>
+              <p>Rank genes by disease evidence, demand, product gaps, and feasibility.</p>
+            </div>
+            <button class="secondary-button" id="export-opportunities" type="button">Export opportunities</button>
+          </div>
+          <div id="opportunity-board" class="opportunity-board"></div>
+        </section>
+
+        <section class="two-column">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>All Product Records</h2>
+                <p>Sortable local products, GeneCopoeia catalog pages, and saved search-tab summaries.</p>
+              </div>
+              <a class="secondary-link-button" href="https://www.genecopoeia.com/product/products-and-services/" target="_blank" rel="noreferrer">Open GeneCopoeia catalog</a>
+            </div>
+            <div class="product-record-controls" aria-label="Product record paging controls">
+              <label>
+                Record source
+                <select id="product-record-source">
+                  <option value="all">Seed products + GeneCopoeia records</option>
+                  <option value="products">Seed product records only</option>
+                  <option value="catalogPages">GeneCopoeia catalog pages only</option>
+                  <option value="externalGeneSearch">Saved GeneCopoeia gene hits only</option>
+                </select>
+              </label>
+              <label>
+                Rows per page
+                <select id="product-page-size">
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="all">All</option>
+                </select>
+              </label>
+              <div class="pagination-controls">
+                <button class="secondary-button small-button" id="product-prev-page" type="button">Previous</button>
+                <span id="product-page-info" class="muted">Page 1</span>
+                <button class="secondary-button small-button" id="product-next-page" type="button">Next</button>
+              </div>
+            </div>
+            <div id="product-table" class="table-wrap"></div>
+          </div>
+
+          <div class="panel assistant-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Source-Backed Assistant</h2>
+                <p>Answers with product data, datasheets, and public evidence references.</p>
+              </div>
+            </div>
+            <label class="assistant-box">
+              <span>Ask a product-development question</span>
+              <textarea id="assistant-input" rows="4">What products are available for EGFR in lung cancer, and what should we develop next?</textarea>
+            </label>
+            <div class="assistant-actions">
+              <button class="primary-button" id="ask-assistant" type="button">Generate answer</button>
+              <button class="secondary-button" id="run-agent-search" type="button">AI agent search</button>
+            </div>
+            <div id="assistant-agent-status" class="muted">AI agent search reads the typed question, gives a direct answer first, then combines local records with live public-source adapters.</div>
+            <div id="assistant-answer" class="assistant-answer"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="request-dialog">
+      <form method="dialog" id="request-form" class="request-form">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Development intake</p>
+            <h2>Add gene of interest</h2>
+          </div>
+          <button class="icon-button" value="cancel" type="submit" formnovalidate title="Close">X</button>
+        </div>
+        <label>
+          Gene symbol or alias
+          <input id="request-gene" required placeholder="e.g. NTRK1 or TRKA" />
+        </label>
+        <label>
+          Disease or indication
+          <input id="request-disease" required placeholder="e.g. thyroid cancer" />
+        </label>
+        <label>
+          Desired product type
+          <select id="request-product-type">
+            <option>All</option>
+            <option>ORF cDNA clones</option>
+            <option>TALE-TF</option>
+            <option>CRISPR/TALEN</option>
+            <option>Lentivirus</option>
+            <option>AAV</option>
+            <option>ORF knock-in clones</option>
+            <option>Promoter clones</option>
+            <option>miRNA products</option>
+            <option>shRNA clones</option>
+            <option>qPCR primers</option>
+            <option>Proteins</option>
+            <option>Antibody</option>
+            <option>miRNA target clones</option>
+            <option>Drug-target ORF clone</option>
+            <option>CRISPR-Cas9 clone</option>
+            <option>shRNA expression clone</option>
+            <option>qPCR array addition</option>
+            <option>Stable cell model</option>
+            <option>Antibody or protein</option>
+          </select>
+        </label>
+        <label>
+          Product ID or catalog number
+          <input id="request-product-query" placeholder="Optional: OC-EGFR-M02, GC-EGFR-ORF-001, catalog no." />
+        </label>
+        <div class="research-tools">
+          <div class="form-section-header">
+            <strong>AI evidence search engine</strong>
+            <div class="mini-actions">
+              <button class="secondary-button small-button" id="refresh-research-links" type="button">Update links</button>
+              <button class="secondary-button small-button" id="run-genecopoeia-search" type="button">Search GeneCopoeia</button>
+              <button class="primary-button small-button" id="collect-research" type="button">Collect evidence</button>
+            </div>
+          </div>
+          <p class="muted">To search GeneCopoeia: enter a gene symbol, click Search GeneCopoeia, then choose Search by Gene if the page needs manual input.</p>
+          <div id="request-research-links" class="source-row"></div>
+          <div id="request-research-status" class="muted">Enter a gene and disease, then collect evidence.</div>
+          <div id="request-research-results" class="research-results"></div>
+        </div>
+        <div class="research-tools">
+          <div class="form-section-header">
+            <strong>UniProt + AlphaFold structure engine</strong>
+            <button class="primary-button small-button" id="collect-structure" type="button">Collect structure</button>
+          </div>
+          <div id="request-structure-status" class="muted">Enter a target gene to collect protein structure information.</div>
+          <div id="request-structure-results" class="research-results"></div>
+        </div>
+        <label>
+          Evidence details
+          <textarea id="request-evidence" rows="4" placeholder="Paste search findings, evidence summary, publications, database notes, or product-development rationale"></textarea>
+        </label>
+        <label>
+          Source URLs
+          <input id="request-sources" placeholder="Paste URLs separated by commas" />
+        </label>
+        <div class="research-tools">
+          <div class="form-section-header">
+            <strong>GeneCopoeia product-use publications</strong>
+            <button class="primary-button small-button" id="search-product-use" type="button">Search PubMed usage</button>
+          </div>
+          <div id="product-use-status" class="muted">Search PubMed for papers that cite "Genecopoeia, Inc." as product-use evidence.</div>
+          <div id="product-use-results" class="research-results"></div>
+        </div>
+        <label>
+          Notes
+          <textarea id="request-notes" rows="4" placeholder="Customer context, vector preference, species, urgency, or evidence notes"></textarea>
+        </label>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel" type="submit">Cancel</button>
+          <button class="primary-button" id="save-request" value="default" type="button">Add to queue</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
