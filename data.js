@@ -265,6 +265,31 @@ GC-CAT-263|Cell structure related stable cell lines|https://www.genecopoeia.com/
 GC-CAT-264|qPCR Products|https://www.genecopoeia.com/product/qpcr-products/
 GC-CAT-265|qPCR mix and primers|https://www.genecopoeia.com/product/qpcr-primers/
 GC-CAT-266|First strand cDNA synthesis kits|https://www.genecopoeia.com/product/qpcr-cdna-synthesis-kit/
+GC-CAT-267|Gaussia luciferase assay kit and vectors|https://www.genecopoeia.com/product/secrete-pair/secrete-pair-gaussia-luciferase-assay-kit/
+GC-CAT-268|NFkB TRE clone alternate page|https://www.genecopoeia.com/product/nf%ce%bab-transcriptional-response-element-tre-clone/
+GC-CAT-269|Order and support|https://www.genecopoeia.com/resource/howtoorder/
+GC-CAT-270|Contact us|https://www.genecopoeia.com/about/contact/
+GC-CAT-271|Warranty and license agreements|https://www.genecopoeia.com/resource/warranty/
+GC-CAT-272|Product support resources|https://www.genecopoeia.com/category/resource/
+GC-CAT-273|Webinars|https://www.genecopoeia.com/resource/webinar/
+GC-CAT-274|Promotions|https://www.genecopoeia.com/promotions-list/current-promotion/
+GC-CAT-275|About us|https://www.genecopoeia.com/category/about/
+GC-CAT-276|Overview|https://www.genecopoeia.com/about/overview/
+GC-CAT-277|Career|https://www.genecopoeia.com/about/career/
+GC-CAT-278|Worldwide distributors|https://www.genecopoeia.com/about/distributor/
+GC-CAT-279|Main technologies|https://www.genecopoeia.com/category/tech/
+GC-CAT-280|Gaussia luciferase assay kits|https://www.genecopoeia.com/product/secrete-pair/secrete-pair-luciferase-assay-kits/
+GC-CAT-281|Long amplicon PCR kit|https://www.genecopoeia.com/product/nilehifi-long-amplicon-pcr-kit/
+GC-CAT-282|OmicsLinkTM Expression-Ready ORF cDNA Clones|https://www.genecopoeia.com/product/orf/orf-clone/
+GC-CAT-283|Clone Libraries|https://www.genecopoeia.com/product/clone-libraries/
+GC-CAT-284|GLuc-ONTM Promoter Reporter Clones|https://www.genecopoeia.com/product/promoter-reporter-clones-and-promoter-luciferase-assay/
+GC-CAT-285|Clone collections category|https://www.genecopoeia.com/category/product/clone-collections/
+GC-CAT-286|cDNA ORF Clone category|https://www.genecopoeia.com/category/product/clone-collections/cdna-orf-clone/
+GC-CAT-287|Genome editing tools category|https://www.genecopoeia.com/category/product/genome-editing-tools/
+GC-CAT-288|Viral systems category|https://www.genecopoeia.com/category/product/viral-systems/
+GC-CAT-289|AAVPrimeTM Adeno-associated viral particles|https://www.genecopoeia.com/product/aavprime-adeno-associated-virus-particles/
+GC-CAT-290|Custom antigen microarray quote request|https://www.genecopoeia.com/product/custom/omicsarray-antigen-microarrays/
+GC-CAT-291|Microarrays category|https://www.genecopoeia.com/category/product/microarrays/
 `.trim();
 
 const portalData = {
@@ -411,10 +436,17 @@ const portalData = {
     { catalog: "CYTO-TNF-01", productId: "GC-TNF-QPCR-001", name: "TNF inflammatory response qPCR assay", gene: "TNF", diseaseTags: ["rheumatoid-arthritis"], type: "qPCR assay", species: "Human", vector: "Primer set", delivery: "Reagent", assay: "Expression profiling", availability: "In stock", price: "$", docs: ["Primer list", "Protocol"], sourceIds: ["catalog"] },
     { catalog: "CFTR-F508DEL", productId: "GC-CFTR-VAR-001", name: "CFTR F508del variant expression control", gene: "CFTR", diseaseTags: ["cystic-fibrosis"], type: "Variant control", species: "Human", vector: "pReceiver-M02", delivery: "Non-viral", assay: "Functional validation", availability: "Development gap", price: "TBD", docs: ["Opportunity brief"], sourceIds: ["clinvar", "clingen"] }
   ],
-  catalogPages: genecopoeiaCatalogSeed.split("\n").map((line) => {
-    const [pageId, name, url] = line.split("|");
-    return { pageId, catalog: pageId, name, url, docs: ["Catalog page"], sourceIds: ["catalog"] };
-  }),
+  catalogPages: Array.from(
+    genecopoeiaCatalogSeed.split("\n").reduce((pages, line) => {
+      const [pageId, name, url] = line.split("|").map((value) => value?.trim());
+      if (!pageId || !name || !url) return pages;
+      const key = url.replace(/\/$/, "").toLowerCase();
+      if (!pages.has(key)) {
+        pages.set(key, { pageId, catalog: pageId, name, url, docs: ["Catalog page"], sourceIds: ["catalog"] });
+      }
+      return pages;
+    }, new Map()).values()
+  ),
   productTypesToDevelop: [
     "ORF cDNA clones",
     "TALE-TF",

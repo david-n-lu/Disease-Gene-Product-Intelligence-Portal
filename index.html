@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Disease-Gene Product Intelligence Portal</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=genecopoeia-gene-tab-table-format" />
   </head>
   <body>
     <div class="app-shell">
@@ -169,7 +169,7 @@
         </section>
 
         <section class="two-column">
-          <div class="panel">
+          <div class="panel product-record-panel">
             <div class="panel-header">
               <div>
                 <h2>All Product Records</h2>
@@ -181,10 +181,12 @@
               <label>
                 Record source
                 <select id="product-record-source">
-                  <option value="all">Seed products + GeneCopoeia records</option>
-                  <option value="products">Seed product records only</option>
+                  <option value="all">All record sources</option>
+                  <option value="products">Local and seed product records only</option>
                   <option value="catalogPages">GeneCopoeia catalog pages only</option>
-                  <option value="externalGeneSearch">Saved GeneCopoeia gene hits only</option>
+                  <option value="externalGeneSearch">Saved GeneCopoeia gene-hit summaries only</option>
+                  <option value="prefixCatalogs">Saved/imported GeneCopoeia product rows only</option>
+                  <option value="geneTabRows">Saved GeneCopoeia Gene-tab rows only</option>
                 </select>
               </label>
               <label>
@@ -201,8 +203,14 @@
                 <span id="product-page-info" class="muted">Page 1</span>
                 <button class="secondary-button small-button" id="product-next-page" type="button">Next</button>
               </div>
+              <div class="prefix-catalog-actions">
+                <button class="secondary-button small-button" id="download-prefix-catalogs" type="button">Download GeneCopoeia reagent catalogs</button>
+                <label class="secondary-button small-button file-import-button" for="import-mhtml-catalog">Import MHT catalog page(s)</label>
+                <input id="import-mhtml-catalog" class="visually-hidden-file" type="file" accept=".mht,.mhtml,.html,text/html,message/rfc822" multiple />
+                <span id="prefix-catalog-status" class="muted">Not downloaded in this browser yet.</span>
+              </div>
             </div>
-            <div id="product-table" class="table-wrap"></div>
+            <div id="product-table" class="table-wrap product-record-table-wrap"></div>
           </div>
 
           <div class="panel assistant-panel">
@@ -220,7 +228,7 @@
               <button class="primary-button" id="ask-assistant" type="button">Generate answer</button>
               <button class="secondary-button" id="run-agent-search" type="button">AI agent search</button>
             </div>
-            <div id="assistant-agent-status" class="muted">AI agent search reads the typed question, gives a direct answer first, then combines local records with live public-source adapters.</div>
+            <div id="assistant-agent-status" class="muted">AI agent search reads the typed question, gives a direct answer first, then combines local records with live PubMed, Europe PMC, OpenAlex, NCBI, ClinVar, UniProt, AlphaFold, and GeneCopoeia adapters.</div>
             <div id="assistant-answer" class="assistant-answer"></div>
           </div>
         </section>
@@ -279,13 +287,33 @@
             <div class="mini-actions">
               <button class="secondary-button small-button" id="refresh-research-links" type="button">Update links</button>
               <button class="secondary-button small-button" id="run-genecopoeia-search" type="button">Search GeneCopoeia</button>
+              <button class="secondary-button small-button" id="copy-gc-capture-helper" type="button">Copy capture helper</button>
+              <button class="secondary-button small-button" id="request-load-saved-mhtml-captures" type="button">Load saved captures</button>
+              <label class="secondary-button small-button file-import-button" for="request-import-mhtml-catalog">Import MHT rows</label>
+              <input id="request-import-mhtml-catalog" class="visually-hidden-file" type="file" accept=".mht,.mhtml,.html,text/html,message/rfc822" multiple />
               <button class="primary-button small-button" id="collect-research" type="button">Collect evidence</button>
             </div>
           </div>
-          <p class="muted">To search GeneCopoeia: enter a gene symbol, click Search GeneCopoeia, then choose Search by Gene if the page needs manual input.</p>
+          <p class="muted">To search GeneCopoeia: enter a gene symbol, click Search GeneCopoeia, capture each visible Gene-tab page, then load saved captures or import MHT rows to merge readable rows into All Product Records.</p>
+          <div class="tab-count-editor" aria-label="GeneCopoeia manual tab counts">
+            <label>
+              Gene tab
+              <input id="request-gc-gene-count" type="number" min="0" inputmode="numeric" placeholder="e.g. 324" />
+            </label>
+            <label>
+              Products tab
+              <input id="request-gc-product-count" type="number" min="0" inputmode="numeric" placeholder="e.g. 0" />
+            </label>
+            <label>
+              Web tab
+              <input id="request-gc-web-count" type="number" min="0" inputmode="numeric" placeholder="e.g. 4" />
+            </label>
+          </div>
+          <div id="request-gc-count-preview" class="muted">After manual GeneCopoeia search, enter the three tab counts here so the portal can report the same Gene / Products / Web results.</div>
           <div id="request-research-links" class="source-row"></div>
+          <div id="request-gc-saved-links" class="saved-search-list"></div>
           <div id="request-research-status" class="muted">Enter a gene and disease, then collect evidence.</div>
-          <div id="request-research-results" class="research-results"></div>
+          <div id="request-research-results" class="research-results scrollable-result-panel collected-evidence-summary-panel"></div>
         </div>
         <div class="research-tools">
           <div class="form-section-header">
@@ -297,7 +325,7 @@
         </div>
         <label>
           Evidence details
-          <textarea id="request-evidence" rows="4" placeholder="Paste search findings, evidence summary, publications, database notes, or product-development rationale"></textarea>
+          <textarea id="request-evidence" class="evidence-description-summary" rows="4" placeholder="Paste search findings, evidence summary, publications, database notes, or product-development rationale"></textarea>
         </label>
         <label>
           Source URLs
@@ -323,6 +351,6 @@
     </dialog>
 
     <script src="./data.js"></script>
-    <script src="./app.js"></script>
+    <script src="./app.js?v=gene-detail-workspace"></script>
   </body>
 </html>

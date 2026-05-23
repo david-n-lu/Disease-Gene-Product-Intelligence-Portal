@@ -251,11 +251,12 @@ textarea {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.65fr);
   gap: 14px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .two-column {
   grid-template-columns: minmax(0, 1fr) minmax(360px, 0.55fr);
+  align-items: stretch;
   margin-top: 14px;
 }
 
@@ -271,6 +272,15 @@ textarea {
 .panel-header p {
   margin: 4px 0 0;
   color: var(--muted);
+}
+
+#detail-subtitle {
+  max-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  line-height: 1.45;
+  scrollbar-gutter: stable;
 }
 
 .segmented {
@@ -294,9 +304,26 @@ textarea {
 .results-list {
   display: grid;
   gap: 10px;
-  max-height: 690px;
+  min-height: 0;
   overflow: auto;
   padding-right: 4px;
+  scrollbar-gutter: stable;
+}
+
+.results-panel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: calc(100vh - 32px);
+  min-height: 0;
+  overflow: hidden;
+  position: sticky;
+  top: 16px;
+}
+
+.results-panel .table-wrap {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .result-card,
@@ -409,6 +436,74 @@ textarea {
   color: var(--yellow);
 }
 
+.available-opportunity-chip {
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
+}
+
+.available-opportunity-chip:hover {
+  background: var(--blue-dark);
+}
+
+.product-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.product-progress-item {
+  display: flex;
+  min-height: 70px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  border: 1px solid #d7e2e8;
+  border-radius: 6px;
+  padding: 10px 12px;
+  text-decoration: none;
+}
+
+.product-progress-item strong,
+.product-progress-item span,
+.product-progress-item small {
+  display: block;
+}
+
+.product-progress-item strong {
+  font-size: 0.88rem;
+}
+
+.product-progress-item span {
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.product-progress-item small {
+  max-height: 2.8em;
+  overflow: hidden;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.product-progress-item.available {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.product-progress-item.available:hover {
+  background: var(--blue-dark);
+}
+
+.product-progress-item.missing {
+  border-color: #f0c15f;
+  border-left: 5px solid var(--yellow);
+  background: var(--yellow-soft);
+  color: #6a450b;
+}
+
 .availability.in-stock {
   background: var(--teal-soft);
   color: var(--green);
@@ -429,7 +524,17 @@ textarea {
   color: var(--blue-dark);
 }
 
+.availability.genecopoeia-search-pending {
+  background: #eef0f2;
+  color: #43515a;
+}
+
 .detail-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: calc(100vh - 32px);
+  min-height: 0;
+  overflow: hidden;
   position: sticky;
   top: 16px;
 }
@@ -437,6 +542,11 @@ textarea {
 .detail-content {
   display: grid;
   gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
 }
 
 .detail-content h3,
@@ -463,6 +573,37 @@ textarea {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.gene-detail-action-bar {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px;
+  background: #f7fbfd;
+}
+
+.gene-detail-action-bar strong,
+.gene-detail-action-bar span {
+  display: block;
+}
+
+.gene-detail-action-bar span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.gene-detail-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gene-detail-actions button {
+  min-width: 0;
 }
 
 .detail-stat {
@@ -504,6 +645,17 @@ textarea {
 .structure-panel .scrollable-result-panel:empty,
 .evidence-result-list:empty {
   min-height: 0;
+}
+
+.local-product-list {
+  min-height: 180px;
+  max-height: 320px;
+  align-content: start;
+}
+
+.local-product-list p {
+  margin: 0;
+  color: var(--muted);
 }
 
 .evidence-card {
@@ -671,6 +823,10 @@ table {
   background: #fff;
 }
 
+.product-record-table-wrap table {
+  min-width: 980px;
+}
+
 th,
 td {
   border-bottom: 1px solid var(--line);
@@ -732,6 +888,57 @@ tbody tr:hover {
   grid-template-columns: minmax(190px, 1fr) minmax(130px, 180px) auto;
 }
 
+.product-record-panel,
+.assistant-panel {
+  height: min(860px, calc(100vh - 32px));
+  min-height: 620px;
+  overflow: hidden;
+}
+
+.product-record-panel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.product-record-table-wrap {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.product-record-table-wrap th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.gene-tab-description-cell {
+  min-width: 280px;
+  max-width: 460px;
+  line-height: 1.45;
+}
+
+.prefix-catalog-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.file-import-button {
+  cursor: pointer;
+}
+
+.visually-hidden-file {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .result-page-controls {
   grid-template-columns: minmax(140px, 180px) auto;
 }
@@ -763,6 +970,7 @@ tbody tr:hover {
 .assistant-panel {
   display: grid;
   gap: 12px;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
 }
 
 .assistant-actions {
@@ -774,7 +982,7 @@ tbody tr:hover {
 .assistant-answer {
   display: grid;
   gap: 10px;
-  max-height: 620px;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--line);
@@ -876,6 +1084,38 @@ dialog::backdrop {
   background: #fbfdfe;
 }
 
+.tab-count-editor {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tab-count-editor input {
+  min-height: 36px;
+}
+
+.saved-search-list {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.saved-search-card {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  background: #ffffff;
+}
+
+.saved-search-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 .form-section-header {
   display: flex;
   align-items: center;
@@ -917,6 +1157,27 @@ dialog::backdrop {
 
 .structure-panel .scrollable-result-panel {
   max-height: 280px;
+}
+
+.collected-evidence-summary-panel {
+  max-height: 340px;
+}
+
+.evidence-description-summary {
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.collected-summary-text {
+  max-height: 160px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding-right: 4px;
+  color: var(--muted);
+  line-height: 1.45;
+  scrollbar-gutter: stable;
 }
 
 .research-score-grid {
@@ -1019,6 +1280,7 @@ dialog::backdrop {
     grid-template-columns: 1fr;
   }
 
+  .results-panel,
   .detail-panel {
     position: static;
   }
@@ -1047,6 +1309,7 @@ dialog::backdrop {
   .topbar-actions > *,
   .search-button,
   .action-row > *,
+  .gene-detail-actions > *,
   .dialog-actions > * {
     width: 100%;
   }
@@ -1059,6 +1322,8 @@ dialog::backdrop {
   .result-page-controls,
   .opportunity-board,
   .research-score-grid,
+  .tab-count-editor,
+  .gene-detail-actions,
   .identity-grid {
     grid-template-columns: 1fr;
   }
